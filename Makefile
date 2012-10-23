@@ -5,10 +5,10 @@ else
 CFLAGS = -D__SOLARIS__
 endif
 
-all: fitsparse fssum
+all: fardump fssum
 
-fitsparse: fitsparse.c
-	gcc -Wall fitsparse.c -o fitsparse
+fardump: fardump.c
+	gcc -Wall fardump.c -o fardump
 
 fssum: fssum.c
 	gcc -Wall $(CFLAGS) fssum.c -o fssum -lssl -lcrypto
