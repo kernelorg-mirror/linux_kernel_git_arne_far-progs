@@ -410,7 +410,7 @@ sum(int dirfd, int level, sum_t *dircs, char *path_in)
 		}
 		ret = lstat64(namelist[i], &st);
 		if (ret) {
-			fprintf(stderr, "stat failed for %s: %s\n", namelist[i],
+			fprintf(stderr, "stat failed for %s: %s\n", path,
 				strerror(errno));
 			exit(-1);
 		}
@@ -434,7 +434,7 @@ sum(int dirfd, int level, sum_t *dircs, char *path_in)
 			fd = openat(dirfd, namelist[i], 0);
 			if (fd == -1) {
 				fprintf(stderr, "open failed for %s: %s\n",
-					namelist[i], strerror(errno));
+					path, strerror(errno));
 				exit(-1);
 			}
 			sum(fd, level + 1, &cs, path);
@@ -446,7 +446,7 @@ sum(int dirfd, int level, sum_t *dircs, char *path_in)
 				if (fd == -1) {
 					fprintf(stderr,
 						"open failed for %s: %s\n",
-						namelist[i], strerror(errno));
+						path, strerror(errno));
 					exit(-1);
 				}
 				while((ret = read(fd, buf, sizeof(buf))) > 0)
@@ -454,7 +454,7 @@ sum(int dirfd, int level, sum_t *dircs, char *path_in)
 				if (ret < 0) {
 					fprintf(stderr,
 						"read failed for %s: %s\n",
-						namelist[i], strerror(errno));
+						path, strerror(errno));
 					exit(-1);
 				}
 				close(fd);
@@ -608,7 +608,7 @@ main(int argc, char *argv[])
 		fprintf(out_fp, "Flags: %s\n", flagstring);
 
 	sum_init(&cs);
-	sum(fd, 1, &cs, "");
+	sum(fd, 1, &cs, path);
 	sum_fini(&cs);
 
 	close(fd);
