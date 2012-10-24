@@ -123,7 +123,7 @@ usage(void)
 	fprintf(stderr, "    -w <file>   : send output to file\n");
 	fprintf(stderr,
 		"    -r <file>   : read checksum or manifest from file\n");
-	fprintf(stderr, "    -[ugoamcd]  : specify which fields to include in checksum calculation.\n");
+	fprintf(stderr, "    -[ugoamcde] : specify which fields to include in checksum calculation.\n");
 	fprintf(stderr, "         u      : include uid\n");
 	fprintf(stderr, "         g      : include gid\n");
 	fprintf(stderr, "         o      : include mode\n");
@@ -132,7 +132,7 @@ usage(void)
 	fprintf(stderr, "         c      : include ctime\n");
 	fprintf(stderr, "         d      : include file data\n");
 	fprintf(stderr, "         e      : include open errors (aborts otherwise)\n");
-	fprintf(stderr, "    -[UGOAMCDE]  : exclude respective field from calculation\n");
+	fprintf(stderr, "    -[UGOAMCDE] : exclude respective field from calculation\n");
 	fprintf(stderr, "    -n          : reset all flags\n");
 	fprintf(stderr, "    -N          : set all flags\n");
 	fprintf(stderr, "    -h          : this help\n\n");
