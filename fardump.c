@@ -139,7 +139,7 @@ read64(const void *d)
 {
 	const uint8_t *data = d;
 
-	return read32(data) + (1ull << 32) * (uint64_t)read32(data + 2);
+	return read32(data) + (1ull << 32) * (uint64_t)read32(data + 4);
 }
 
 /* 
