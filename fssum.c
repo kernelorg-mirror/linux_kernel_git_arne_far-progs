@@ -488,8 +488,8 @@ sum(int dirfd, int level, sum_t *dircs, char *path_prefix, char *path_in)
 			}
 			sum_add(&cs, buf, ret);
 		} else {
-			sum_add_u64(&cs, major(st.st_dev));
-			sum_add_u64(&cs, minor(st.st_dev));
+			sum_add_u64(&cs, major(st.st_rdev));
+			sum_add_u64(&cs, minor(st.st_rdev));
 		}
 		sum_fini(&cs);
 		sum_fini(&meta);
