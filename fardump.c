@@ -24,6 +24,7 @@
 #include <time.h>
 
 int print_binary = 0;
+int print_multiline = 0;
 
 /*
  * stream definitions taken from send.h, (C) Alexander Block
@@ -301,6 +302,15 @@ do_read(void *buf, int len)
 	return 0;
 }
 
+void
+usage(void)
+{
+	fprintf(stderr, "usage: fardump [-v] [-m]\n");
+	fprintf(stderr, "          -v        : print uuids\n");
+	fprintf(stderr, "          -m        : print multiline\n");
+	exit(1);
+}
+
 int
 main(int argc, char **argv)
 {
@@ -309,9 +319,26 @@ main(int argc, char **argv)
 	struct btrfs_stream_header h;
 	struct btrfs_cmd_header cmd;
 	unsigned char *p;
+	extern char *optarg;
+	extern int optind;
+	int	c;
 
-	if (argc == 2 && strcmp(argv[1], "-v") == 0)
-		print_binary = 1;
+	while ((c = getopt(argc, argv, "mv")) != EOF) {
+		switch(c) {
+		case 'v':
+			print_binary = 1;
+			break;
+		case 'm':
+			print_multiline = 1;
+			break;
+		case 'h':
+		case '?':
+			usage();
+		}
+	}
+
+	if (optind != argc)
+		usage();
 
 	ret = do_read(&h, sizeof(h));
 	if (ret) {
@@ -365,7 +392,10 @@ main(int argc, char **argv)
 			printf("cmd %d out of range\n", c);
 			goto out;
 		}
-		printf("%s: ", cmd_names[c]);
+		if (print_multiline)
+			printf("%s\n", cmd_names[c]);
+		else
+			printf("%s: ", cmd_names[c]);
 		p = buf;
 		int first = 1;
 		while (clen) {
@@ -381,15 +411,19 @@ main(int argc, char **argv)
 				printf("attr %d out of range\n", type);
 				goto out;
 			}
-			if (!first)
+			if (!first && !print_multiline)
 				printf(", ");
 			first = 0;
 		
+			if (print_multiline)
+				printf("    ");
 			printf("%s ", attrs[type].name);
 			ret = print_attr(attrs[type].type,
 					 (void *)(tlv + 1), len);
 			if (ret)
 				goto out;
+			if (print_multiline)
+				printf("\n");
 
 			p += sizeof(*tlv) + len;
 			clen -= sizeof(*tlv) + len;
