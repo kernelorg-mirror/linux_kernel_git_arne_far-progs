@@ -358,7 +358,7 @@ namecmp(const void *aa, const void *bb)
 }
 
 void
-sum(int dirfd, int level, sum_t *dircs, char *path_in)
+sum(int dirfd, int level, sum_t *dircs, char *path_prefix, char *path_in)
 {
 	DIR *d;
 	struct dirent *de;
@@ -412,8 +412,8 @@ sum(int dirfd, int level, sum_t *dircs, char *path_in)
 		}
 		ret = lstat64(namelist[i], &st);
 		if (ret) {
-			fprintf(stderr, "stat failed for %s: %s\n", path,
-				strerror(errno));
+			fprintf(stderr, "stat failed for %s/%s: %s\n",
+				path_prefix, path, strerror(errno));
 			exit(-1);
 		}
 		sum_add_u64(&meta, level);
@@ -437,11 +437,11 @@ sum(int dirfd, int level, sum_t *dircs, char *path_in)
 			if (fd == -1 && flags[FLAG_OPEN_ERROR]) {
 				sum_add_u64(&meta, errno);
 			} else if (fd == -1) {
-				fprintf(stderr, "open failed for %s: %s\n",
-					path, strerror(errno));
+				fprintf(stderr, "open failed for %s/%s: %s\n",
+					path_prefix, path, strerror(errno));
 				exit(-1);
 			} else {
-				sum(fd, level + 1, &cs, path);
+				sum(fd, level + 1, &cs, path_prefix, path);
 				close(fd);
 			}
 		} else if (S_ISREG(st.st_mode)) {
@@ -452,8 +452,9 @@ sum(int dirfd, int level, sum_t *dircs, char *path_in)
 					sum_add_u64(&meta, errno);
 				} else if (fd == -1) {
 					fprintf(stderr,
-						"open failed for %s: %s\n",
-						path, strerror(errno));
+						"open failed for %s/%s: %s\n",
+						path_prefix, path,
+						strerror(errno));
 					exit(-1);
 				}
 				if (fd != -1) {
@@ -463,7 +464,8 @@ sum(int dirfd, int level, sum_t *dircs, char *path_in)
 					if (ret < 0) {
 						fprintf(stderr,
 							"read failed for "
-							"%s: %s\n", path,
+							"%s/%s: %s\n",
+							path_prefix, path,
 							strerror(errno));
 						exit(-1);
 					}
@@ -621,7 +623,7 @@ main(int argc, char *argv[])
 		fprintf(out_fp, "Flags: %s\n", flagstring);
 
 	sum_init(&cs);
-	sum(fd, 1, &cs, path);
+	sum(fd, 1, &cs, path, "");
 	sum_fini(&cs);
 
 	close(fd);
