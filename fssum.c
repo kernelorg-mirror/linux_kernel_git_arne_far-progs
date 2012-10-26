@@ -50,6 +50,8 @@
 int gen_manifest = 0;
 int in_manifest = 0;
 char *checksum = NULL;
+char **excludes = NULL;
+int n_excludes = 0;
 FILE *out_fp;
 FILE *in_fp;
 
@@ -123,7 +125,7 @@ usage(void)
 	fprintf(stderr, "    -w <file>   : send output to file\n");
 	fprintf(stderr,
 		"    -r <file>   : read checksum or manifest from file\n");
-	fprintf(stderr, "    -[ugoamcd]  : specify which fields to include in checksum calculation.\n");
+	fprintf(stderr, "    -[ugoamcde] : specify which fields to include in checksum calculation.\n");
 	fprintf(stderr, "         u      : include uid\n");
 	fprintf(stderr, "         g      : include gid\n");
 	fprintf(stderr, "         o      : include mode\n");
@@ -132,9 +134,10 @@ usage(void)
 	fprintf(stderr, "         c      : include ctime\n");
 	fprintf(stderr, "         d      : include file data\n");
 	fprintf(stderr, "         e      : include open errors (aborts otherwise)\n");
-	fprintf(stderr, "    -[UGOAMCDE]  : exclude respective field from calculation\n");
+	fprintf(stderr, "    -[UGOAMCDE] : exclude respective field from calculation\n");
 	fprintf(stderr, "    -n          : reset all flags\n");
 	fprintf(stderr, "    -N          : set all flags\n");
+	fprintf(stderr, "    -x          : exclude path when building checksum (multiple ok)\n");
 	fprintf(stderr, "    -h          : this help\n\n");
 	fprintf(stderr, "The default field mask is ugoamCdE. If the checksum/manifest is read from a\n");
 	fprintf(stderr, "file, the mask is taken from there and the values given on the command line\n");
@@ -293,7 +296,7 @@ check_manifest(char *fn, char *m, char *c, int last_call)
 			cmp = -1;
 		else
 			cmp = pathcmp(prev_fn, fn);
-		if (cmp < 0) {
+		if (cmp > 0) {
 			excess_file(fn);
 			return;
 		} else if (cmp < 0) {
@@ -358,7 +361,7 @@ namecmp(const void *aa, const void *bb)
 }
 
 void
-sum(int dirfd, int level, sum_t *dircs, char *path_in)
+sum(int dirfd, int level, sum_t *dircs, char *path_prefix, char *path_in)
 {
 	DIR *d;
 	struct dirent *de;
@@ -368,6 +371,7 @@ sum(int dirfd, int level, sum_t *dircs, char *path_in)
 	int i;
 	int ret;
 	int fd;
+	int excl;
 
 	d = fdopendir(dirfd);
 	if (!d) {
@@ -404,7 +408,11 @@ sum(int dirfd, int level, sum_t *dircs, char *path_in)
 		sum_init(&meta);
 		path = alloc(strlen(path_in) + strlen(namelist[i]) + 3);
 		sprintf(path, "%s/%s", path_in, namelist[i]);
-		
+		for (excl = 0; excl < n_excludes; ++excl) {
+			if (strcmp(excludes[excl], path) == 0)
+				goto next;
+		}
+
 		ret = fchdir(dirfd);
 		if (ret == -1) {
 			perror("fchdir");
@@ -412,8 +420,8 @@ sum(int dirfd, int level, sum_t *dircs, char *path_in)
 		}
 		ret = lstat64(namelist[i], &st);
 		if (ret) {
-			fprintf(stderr, "stat failed for %s: %s\n", path,
-				strerror(errno));
+			fprintf(stderr, "stat failed for %s/%s: %s\n",
+				path_prefix, path, strerror(errno));
 			exit(-1);
 		}
 		sum_add_u64(&meta, level);
@@ -437,11 +445,11 @@ sum(int dirfd, int level, sum_t *dircs, char *path_in)
 			if (fd == -1 && flags[FLAG_OPEN_ERROR]) {
 				sum_add_u64(&meta, errno);
 			} else if (fd == -1) {
-				fprintf(stderr, "open failed for %s: %s\n",
-					path, strerror(errno));
+				fprintf(stderr, "open failed for %s/%s: %s\n",
+					path_prefix, path, strerror(errno));
 				exit(-1);
 			} else {
-				sum(fd, level + 1, &cs, path);
+				sum(fd, level + 1, &cs, path_prefix, path);
 				close(fd);
 			}
 		} else if (S_ISREG(st.st_mode)) {
@@ -452,8 +460,9 @@ sum(int dirfd, int level, sum_t *dircs, char *path_in)
 					sum_add_u64(&meta, errno);
 				} else if (fd == -1) {
 					fprintf(stderr,
-						"open failed for %s: %s\n",
-						path, strerror(errno));
+						"open failed for %s/%s: %s\n",
+						path_prefix, path,
+						strerror(errno));
 					exit(-1);
 				}
 				if (fd != -1) {
@@ -463,7 +472,8 @@ sum(int dirfd, int level, sum_t *dircs, char *path_in)
 					if (ret < 0) {
 						fprintf(stderr,
 							"read failed for "
-							"%s: %s\n", path,
+							"%s/%s: %s\n",
+							path_prefix, path,
 							strerror(errno));
 						exit(-1);
 					}
@@ -504,6 +514,7 @@ sum(int dirfd, int level, sum_t *dircs, char *path_in)
 		}
 		sum_add_sum(dircs, &cs);
 		sum_add_sum(dircs, &meta);
+next:
 		free(path);
 	}
 }
@@ -519,9 +530,11 @@ main(int argc, char *argv[])
 	sum_t cs;
 	char flagstring[sizeof(flchar)];
 	int i;
+	int plen;
+	int elen;
 
 	out_fp = stdout;
-	while ((c = getopt(argc, argv, "heEfuUgGoOaAmMcCdDnNw:r:")) != EOF) {
+	while ((c = getopt(argc, argv, "heEfuUgGoOaAmMcCdDnNw:r:x:")) != EOF) {
 		switch(c) {
 		case 'f':
 			gen_manifest = 1;
@@ -570,6 +583,17 @@ main(int argc, char *argv[])
 				exit(-1);
 			}
 			break;
+		case 'x':
+			++n_excludes;
+			excludes = realloc(excludes,
+					   sizeof(*excludes) * n_excludes);
+			if (!excludes) {
+				fprintf(stderr,
+					"failed to alloc exclude space\n");
+				exit(-1);
+			}
+			excludes[n_excludes - 1] = optarg;
+			break;
 		case 'h':
 		case '?':
 			usage();
@@ -609,6 +633,18 @@ main(int argc, char *argv[])
 	}
 
 	path = argv[optind];
+	plen = strlen(path);
+	for (i = 0; i < n_excludes; ++i) {
+		if (strncmp(path, excludes[i], plen) != 0)
+			fprintf(stderr,
+				"warning: exclude %s outside of path %s\n",
+				excludes[i], path);
+		else
+			excludes[i] += plen;
+		elen = strlen(excludes[i]);
+		if (excludes[i][elen - 1] == '/')
+			excludes[i][elen - 1] = '\0';
+	}
 
 	fd = open(path, O_RDONLY);
 	if (fd == -1) {
@@ -621,7 +657,7 @@ main(int argc, char *argv[])
 		fprintf(out_fp, "Flags: %s\n", flagstring);
 
 	sum_init(&cs);
-	sum(fd, 1, &cs, path);
+	sum(fd, 1, &cs, path, "");
 	sum_fini(&cs);
 
 	close(fd);

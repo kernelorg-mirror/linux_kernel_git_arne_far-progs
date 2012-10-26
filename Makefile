@@ -1,8 +1,8 @@
 OS = $(shell uname -s)
 ifeq "$(OS)" "Linux"
-CFLAGS = -D__LINUX__
+CFLAGS = -D__LINUX__ -g
 else
-CFLAGS = -D__SOLARIS__
+CFLAGS = -D__SOLARIS__ -g
 endif
 
 all: fardump fssum
@@ -12,3 +12,6 @@ fardump: fardump.c
 
 fssum: fssum.c
 	gcc -Wall $(CFLAGS) fssum.c -o fssum -lssl -lcrypto
+
+clean:
+	rm -rf fardump fssum *.o
