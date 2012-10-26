@@ -22,6 +22,7 @@
 #include <string.h>
 #include <errno.h>
 #include <time.h>
+#include <getopt.h>
 
 int print_binary = 0;
 int print_multiline = 0;
