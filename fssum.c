@@ -293,7 +293,7 @@ check_manifest(char *fn, char *m, char *c, int last_call)
 			cmp = -1;
 		else
 			cmp = pathcmp(prev_fn, fn);
-		if (cmp < 0) {
+		if (cmp > 0) {
 			excess_file(fn);
 			return;
 		} else if (cmp < 0) {
