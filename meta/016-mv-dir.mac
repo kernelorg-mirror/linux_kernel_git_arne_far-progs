@@ -1,0 +1,11 @@
+# move a dir into a new dir
+mkdir $5 /5
+mkdir $3 /5/$a.1
+mkfile $2 /5/$a.1/2
+snapshot
+
+mkdir $1 /5/$a.2
+mkfile $4 /5/$a.1/4
+rename /5/$a.1 /5/$a.2/3
+unlink /5/$a.2/3/2
+snapshot

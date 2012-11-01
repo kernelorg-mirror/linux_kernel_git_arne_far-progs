@@ -1,0 +1,13 @@
+# replace a dir with a dir on the same inode under the same name
+mkdir $1 /1
+mkdir $2 /1/2
+mkfile $3 /1/2/3
+snapshot
+
+rename /1/2/3 /1/3
+rmdir /1/2
+remount
+
+mkdir $2 /1/2
+rename /1/3 /1/2/3
+snapshot

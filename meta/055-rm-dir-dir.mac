@@ -1,0 +1,9 @@
+# remove 2 dirs
+mkdir $2 /2
+mkdir $1 /2/1
+mkdir $3 /2/1/3
+snapshot
+
+rmdir /2/1/3
+rmdir /2/1
+snapshot

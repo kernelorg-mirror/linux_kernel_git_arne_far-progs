@@ -1,0 +1,12 @@
+# replace dir by file under the same name
+mkdir $2 /2
+mkdir $1 /2/1
+mkdir $4 /2/1/4
+snapshot
+
+rmdir /2/1/4
+rmdir /2/1
+remount
+
+mkfile $3 /2/1
+snapshot

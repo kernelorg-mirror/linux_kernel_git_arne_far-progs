@@ -1,0 +1,13 @@
+# three links to a file from three different directories
+mkdir $1 /1
+mkdir $2 /1/$a.1
+mkdir $3 /1/$a.2
+mkfile $4 /1/$a.4
+link /1/$a.4 /1/$a.1/$b.1
+link /1/$a.4 /1/$a.2/$b.1
+snapshot
+
+link /1/$a.4 /1/$b.2
+link /1/$a.1/$b.1 /1/$a.1/$b.2
+link /1/$a.2/$b.1 /1/$a.2/$b.2
+snapshot

@@ -1,0 +1,12 @@
+# file is replaced by a directory on the same inode number
+mkdir $1 /1
+mkfile $2 /1/$a.1
+snapshot
+
+unlink /1/$a.1
+remount
+
+
+mkdir $2 /1/$a.2
+mkfile $3 /1/$a.2/3
+snapshot

@@ -1,0 +1,9 @@
+# rename a dir and a file in a hierarchie
+mkdir $1 /1
+mkdir $2 /1/$a.1
+mkfile $3 /1/$a.1/$b.1
+snapshot
+
+rename /1/$a.1 /1/$a.2
+rename /1/$a.2/$b.1 /1/$a.2/$b.2
+snapshot

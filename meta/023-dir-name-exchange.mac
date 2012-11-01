@@ -1,0 +1,11 @@
+# two dirs exchange names
+mkdir $1 /1
+mkdir $2 /1/$a.1
+mkdir $3 /1/$a.2
+mkfile $4 /1/$a.2/4
+snapshot
+
+rename /1/$a.1 /1/2.1
+rename /1/$a.2 /1/$a.1
+rename /1/2.1 /1/$a.2
+snapshot

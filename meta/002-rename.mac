@@ -1,0 +1,7 @@
+# rename
+mkdir $1 /1
+mkfile $2 /1/$a.1
+snapshot
+
+rename /1/$a.1 /1/$a.2
+snapshot
