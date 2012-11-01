@@ -313,7 +313,7 @@ foreach my $action_file (@files) {
 				data => "$p_refgen_actions/$action_file",
 		});
 
-		$n_snaps = capture_local("grep", "-c", "snapshot",
+		$n_snaps = capture_local("grep", "-c", "^snapshot\$",
 					 "$p_refgen_actions/$action_file");
 		chomp $n_snaps;
 
