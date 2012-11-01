@@ -1,0 +1,11 @@
+# cross-link 2 files
+mkdir $1 /1
+mkdir $4 /4
+mkfile $2 /1/2
+mkfile $3 /4/3
+snapshot
+
+rename /1/2 /4/3.1
+rename /4/3 /1/2
+rename /4/3.1 /4/3
+snapshot

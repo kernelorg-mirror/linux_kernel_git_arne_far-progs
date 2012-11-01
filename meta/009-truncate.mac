@@ -1,0 +1,8 @@
+# file truncate
+mkdir $1 /1
+mkfile $2 /1/2 654321
+
+snapshot
+
+truncate /1/2 321098
+snapshot

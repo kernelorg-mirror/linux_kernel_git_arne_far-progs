@@ -1,0 +1,10 @@
+# replace a file with multiple links by a dir of the same name
+mkdir $2 /2
+mkfile $1 /2/$a.1
+link /2/$a.1 /2/$a.2
+snapshot
+
+unlink /2/$a.1
+unlink /2/$a.2
+mkdir $3 /2/$a.1
+snapshot

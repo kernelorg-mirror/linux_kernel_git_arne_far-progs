@@ -1,0 +1,13 @@
+# rename multiple links
+mkdir $1 /1
+mkdir $2 /2
+mkdir $3 /3
+mkfile $4 /1/4
+link /1/4 /2/$a.1
+snapshot
+
+link /1/4 /2/$a.2
+link /1/4 /3/4
+unlink /2/$a.1
+unlink /1/4
+snapshot

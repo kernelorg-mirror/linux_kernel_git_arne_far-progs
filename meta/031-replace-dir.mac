@@ -1,0 +1,12 @@
+# do a delayed rmdir and a rename in between
+mkdir $2 /2
+mkdir $1 /2/$a.1
+mkdir $3 /2/$a.1/3
+snapshot
+
+rmdir /2/$a.1/3
+rmdir /2/$a.1
+remount
+
+mkdir $1 /2/$a.2
+snapshot

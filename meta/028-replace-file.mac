@@ -1,0 +1,10 @@
+# replace a file by a new file
+mkdir $2 /2
+mkfile $1 /2/$a.1
+snapshot
+
+unlink /2/$a.1
+remount
+
+mkfile $1 /2/$a.2
+snapshot

@@ -1,0 +1,11 @@
+# make a sparse file and write to it
+mkdir $2 /2
+mkfile $1 /2/1 4k
+write /2/1 256k 4k
+snapshot
+
+write /2/1 0 2k
+snapshot
+
+truncate /2/1 32k
+snapshot

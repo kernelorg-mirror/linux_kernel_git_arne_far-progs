@@ -1,0 +1,12 @@
+# remove some, but not all, entries from a dir
+mkdir $3 /3
+mkdir $1 /3/$a.1
+mkdir $2 /3/2
+mkfile $4 /3/$a.3
+mkfile $5 /3/4
+snapshot
+
+rmdir /3/$a.1
+rmdir /3/2
+unlink /3/$a.3
+snapshot

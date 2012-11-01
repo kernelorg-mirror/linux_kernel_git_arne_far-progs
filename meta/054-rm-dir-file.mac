@@ -1,0 +1,9 @@
+# remove a dir with a file
+mkdir $1 /1
+mkdir $2 /1/2
+mkfile $3 /1/2/3
+snapshot
+
+unlink /1/2/3
+rmdir /1/2
+snapshot

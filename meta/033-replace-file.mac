@@ -1,0 +1,10 @@
+# replace a file by a file on the same ino under a different name
+mkdir $1 /1
+mkfile $2 /1/$a.1
+snapshot
+
+unlink /1/$a.1
+remount
+
+mkfile $2 /1/$a.2
+snapshot

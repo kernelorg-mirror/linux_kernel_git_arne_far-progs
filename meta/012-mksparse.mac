@@ -1,0 +1,6 @@
+# make two sparse files
+mkdir 1 /1
+mksparse 2 /1/2
+mksparse 3 /1/3 12M
+
+snapshot

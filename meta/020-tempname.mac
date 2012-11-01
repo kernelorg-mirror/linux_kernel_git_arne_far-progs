@@ -1,0 +1,11 @@
+# see if name resolution works when a tempname is involved, for pass 1
+mkdir $2 /2
+mkdir $5 /5
+mkfile $1 /2/1
+mkdir $3 /5/3
+snapshot
+
+mkfile $4 /5/3/4
+unlink /2/1
+rename /5/3 /2/1
+snapshot

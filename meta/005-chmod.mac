@@ -1,0 +1,11 @@
+# chmod a file and a directory
+
+mkdir $1 /1
+mkfile $2 /1/2
+
+snapshot
+
+chmod /1/2 0012
+chmod /1 0705
+
+snapshot

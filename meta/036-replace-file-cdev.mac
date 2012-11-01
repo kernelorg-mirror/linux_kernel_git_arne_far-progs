@@ -1,0 +1,8 @@
+# replace a file with a cdev on the same name and but different inode
+mkdir $1 /1
+mkfile $2 /1/2
+snapshot
+
+unlink /1/2
+mknod $3 /1/2 c 100 101
+snapshot

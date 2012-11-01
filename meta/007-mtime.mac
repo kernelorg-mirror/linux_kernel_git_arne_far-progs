@@ -1,0 +1,10 @@
+# mtime update file and dir
+mkdir $1 /1
+mkfile $2 /1/2
+
+snapshot
+
+mtime /1
+mtime /1/2
+
+snapshot

@@ -1,0 +1,13 @@
+# replace a file by a dir with subdir
+mkdir $3 /3
+mkfile $2 /3/$a.1
+link /3/$a.1 /3/$a.2
+snapshot
+
+unlink /3/$a.1
+unlink /3/$a.2
+remount
+
+mkdir $2 /3/$a.1
+mkdir $1 /3/$a.1/1
+snapshot

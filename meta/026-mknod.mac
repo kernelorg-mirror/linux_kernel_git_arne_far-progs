@@ -1,0 +1,9 @@
+# mknod 
+mkdir $1 /1
+mknod $2 /1/$a.1 b 100 200
+mknod $3 /1/$a.2 c 101 201
+snapshot
+
+unlink /1/$a.1
+unlink /1/$a.2
+snapshot

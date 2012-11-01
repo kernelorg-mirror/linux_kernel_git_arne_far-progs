@@ -1,0 +1,8 @@
+# add a link in a new dir
+mkdir $1 /1
+mkfile $2 /1/$a.1
+snapshot
+
+mkdir $3 /1/$a.2
+link /1/$a.1 /1/$a.2/2
+snapshot
