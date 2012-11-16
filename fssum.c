@@ -532,6 +532,7 @@ main(int argc, char *argv[])
 	int i;
 	int plen;
 	int elen;
+	int n_flags = 0;
 
 	out_fp = stdout;
 	while ((c = getopt(argc, argv, "heEfuUgGoOaAmMcCdDnNw:r:x:")) != EOF) {
@@ -555,6 +556,7 @@ main(int argc, char *argv[])
 		case 'D':
 		case 'e':
 		case 'E':
+			++n_flags;
 			parse_flag(c);
 			break;
 		case 'n':
@@ -625,6 +627,9 @@ main(int argc, char *argv[])
 			fprintf(stderr, "invalid input file format\n");
 			exit(-1);
 		}
+		if (n_flags)
+			fprintf(stderr, "warning: "
+				"command line flags ignored in -r mode\n");
 	}
 	strcpy(flagstring, flchar);
 	for (i = 0; i < NUM_FLAGS; ++i) {
