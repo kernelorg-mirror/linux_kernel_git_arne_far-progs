@@ -323,6 +323,9 @@ if ($remote_host) {
 	mkdir($src_mnt) or die "mkdir $src_mnt failed: $!\n";
 }
 
+ignore_local("umount", $dst_dev);
+ignore_remote("umount", $src_dev);
+
 my @files = split /\n/, capture_local("ls", $p_refgen_actions);
 my @failed_tests = ();
 my $cnt = 0;
