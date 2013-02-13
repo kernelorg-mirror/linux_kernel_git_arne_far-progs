@@ -153,6 +153,22 @@ sub ignore_remote {
 	return ignore_local(args_for_remote(@_));
 }
 
+sub check_blkdev {
+	my $dev = shift;
+	my $is_loop = 0;
+	if (!-b $dev) {
+		foreach (split /\n/, capture_local("losetup", "--all")) {
+			if (/^([^\s:]+):.*$dev/) {
+				ignore_local("umount", $1);
+			}
+		}
+		$dev = capture_local("losetup", "--show", "-f", $dev);
+		chomp $dev;
+		$is_loop = 1;
+	}
+	return ($dev, $is_loop);
+}
+
 my $p_refgen = "./refgen.pl";
 my $p_refgen_actions = "./actions";
 my $p_fssum = "fssum";
@@ -185,7 +201,7 @@ if ($opts{d} !~ /^([^:]+):(.*)$/) {
 	print STDERR "wrong format for -d destination ($opts{d})\n";
 	$allok = 0;
 }
-my ($dst_type, $dst_dev) = ($1, $2);
+my ($dst_type, $dst_dev, $dst_is_loop) = ($1, check_blkdev($2));
 if (!grep $dst_type, @fs) {
 	print STDERR "unsupported type for destination\n";
 	$allok = 0;
@@ -194,7 +210,7 @@ if ($opts{s} !~ /^([^:]+):(.*)$/) {
 	print STDERR "wrong format for -s source ($opts{s})\n";
 	$allok = 0;
 }
-my ($src_type, $src_dev) = ($1, $2);
+my ($src_type, $src_dev, $src_is_loop) = ($1, $opts{r} ? $2 : check_blkdev($2));
 if (!grep $src_type, @fs) {
 	print STDERR "unsupported type for source\n";
 	$allok = 0;
@@ -232,6 +248,12 @@ sub cleanup {
 	if ($ssh_chld) {
 		kill "TERM", $ssh_chld;
 		unlink $ssh_socket;
+	}
+	if ($dst_is_loop) {
+		ignore_local("losetup", "-d", $dst_dev);
+	}
+	if ($src_is_loop) {
+		ignore_local("losetup", "-d", $src_dev);
 	}
 }
 local $SIG{INT} = sub {
