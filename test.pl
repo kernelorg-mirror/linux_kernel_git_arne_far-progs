@@ -71,7 +71,10 @@ sub do_remote {
 sub capture_local {
 	# we only open() to local handles and let perl do the close()s
 	my $args = pop if (ref $_[-1]);
-	verbose("running @_... ");
+	verbose("running @_ ",
+		$args->{input} ? "< $args->{input} " : "",
+		$args->{output} ? "> $args->{output} " : "",
+		"... ");
 	my $t_start = time;
 	local (*OUTFILE, *INFILE, *DATAFILE);
 	my ($fd_in, $fd_out, $fd_out_err, $fd_infile) = ();
