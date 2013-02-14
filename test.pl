@@ -247,7 +247,19 @@ if ($src_type eq "zfs") {
 	die;
 }
 
+sub cleanup_temp {
+	if (!$keep_temp) {
+		ignore_local("umount", $dst_mnt);
+		ignore_remote("umount", $src_mnt);
+		ignore_local("rm", "-rf", $p_fardir);
+		if ($remote_host) {
+			ignore_remote("rm", "-rf", $p_fardir);
+		}
+	}
+}
+
 sub cleanup {
+	cleanup_temp();
 	if ($ssh_chld) {
 		kill "TERM", $ssh_chld;
 		unlink $ssh_socket;
@@ -428,15 +440,6 @@ if (@failed_tests) {
 	print "\nFailed tests: ", join(", ", @failed_tests), "\n";
 } else {
 	print "\nAll tests ok\n";
-}
-
-if (!$keep_temp) {
-	do_local("umount", $dst_mnt);
-	do_remote("umount", $src_mnt);
-	do_local("rm", "-rf", $p_fardir);
-	if ($remote_host) {
-		do_remote("rm", "-rf", $p_fardir);
-	}
 }
 
 exit($ex_ret);
