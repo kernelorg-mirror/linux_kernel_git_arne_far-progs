@@ -13,7 +13,7 @@ fardump: fardump.c
 fssum: fssum.c
 	gcc -Wall $(CFLAGS) fssum.c -o fssum -lssl -lcrypto
 
-actions: meta/*.mac
+actions: meta meta/*.mac
 	perl expand.pl -o actions -q meta/*.mac
 
 clean:
