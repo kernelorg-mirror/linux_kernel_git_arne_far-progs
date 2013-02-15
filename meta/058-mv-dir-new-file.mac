@@ -1,0 +1,12 @@
+# move a dir to a different place and add a file to the dir
+mkdir 1 /1
+mkdir $2 /1/2
+mkdir $3 /1/3
+mkdir $4 /1/2/4
+mkdir $5 /1/3/4
+snapshot
+
+rmdir /1/3/4
+mkfile $6 /1/2/4/6
+rename /1/2/4 /1/3/4
+snapshot
