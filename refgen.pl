@@ -422,6 +422,8 @@ foreach my $a (@actions) {
 					if ($?);
 			}
 			++$snap;
+		} else {
+			die "invalid action $a in line $ln\n";
 		}
 	}
 
