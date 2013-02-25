@@ -1,0 +1,16 @@
+# recreate multiple dirs to a different hierarchy
+mkdir $2 /2
+mkdir $3 /3
+mkfile $1 /2/1
+snapshot
+
+unlink /2/1
+rmdir /2
+rmdir /3
+remount
+
+mkdir $4 /4a
+mkdir $1 /4a/1b
+mkdir $2 /4a/1b/2c
+mkdir $3 /4a/1b/2c/3d
+snapshot
