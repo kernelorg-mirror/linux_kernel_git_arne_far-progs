@@ -68,7 +68,7 @@ while (local $_ = <STDIN>) {
 	s/\s+/ /g;
 	next if !$_ || $_ eq " " || /^ ?#/;
 	push @{$actions[$actions_i]}, [$., $_];
-	if (/^snapshot|remount$/) {
+	if (/^(?:snapshot|remount)$/) {
 		$actions_i++;
 	}
 }
