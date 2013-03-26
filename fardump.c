@@ -232,7 +232,7 @@ print_attr(int type, char *buf, int len)
 	case TYPE_HEX:
 	case TYPE_OCTAL:;
 		uint64_t v;
-		char *format;
+		char *format = NULL;
 
 		if (len != 8) {
 			printf("invalid length for integer type attribute\n");
