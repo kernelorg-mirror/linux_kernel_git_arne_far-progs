@@ -88,6 +88,7 @@ struct far_rcv_ctx {
 
 	int verbose;
 	int support_xattrs;
+	int honor_end_cmd;
 	int free_current_base_path;
 	const char *current_base_path;
 	int write_fd;

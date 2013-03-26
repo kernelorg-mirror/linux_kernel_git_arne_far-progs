@@ -289,6 +289,7 @@ int far_rcv_init(struct far_rcv_ctx *frctx)
 	memset(frctx, 0, sizeof(*frctx));
 	frctx->verbose = 0;
 	frctx->support_xattrs = 1;
+	frctx->honor_end_cmd = 1;
 	frctx->free_current_base_path = 0;
 	frctx->current_base_path = NULL;
 	frctx->write_fd = -1;
@@ -405,6 +406,8 @@ static int read_and_process_send_stream(struct far_rcv_ctx *frctx, int fd)
 			goto out;
 		if (ret) {
 			/* received end marker */
+			if (!frctx->honor_end_cmd)
+				ret = 0;
 			goto out;
 		}
 	}
