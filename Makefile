@@ -4,14 +4,15 @@ CFLAGS = -D__LINUX__ -g
 else
 CFLAGS = -D__SOLARIS__ -g
 endif
+CFLAGS += -Wall -D_FILE_OFFSET_BITS=64 -D_LARGE_FILES=1
 
 all: fardump fssum actions
 
 fardump: fardump.c
-	gcc -Wall fardump.c -o fardump
+	gcc $(CFLAGS) fardump.c -o fardump
 
 fssum: fssum.c
-	gcc -Wall $(CFLAGS) fssum.c -o fssum -lssl -lcrypto
+	gcc $(CFLAGS) fssum.c -o fssum -lssl -lcrypto
 
 actions: meta meta/*.mac
 	perl expand.pl -o actions -q meta/*.mac
