@@ -18,6 +18,7 @@
 #ifdef __LINUX__
 #define _BSD_SOURCE
 #define _LARGEFILE64_SOURCE
+#define _GNU_SOURCE
 #endif
 #include <stdio.h>
 #include <stdlib.h>
@@ -34,6 +35,7 @@
 #include <openssl/md5.h>
 #include <netinet/in.h>
 #include <inttypes.h>
+#include <assert.h>
 
 #define CS_SIZE 16
 #define CHUNKS	128
@@ -217,6 +219,30 @@ sum_to_string(sum_t *dst)
 		sprintf(s + i * 2, "%02x", dst->out[i]);
 
 	return s;
+}
+
+int
+sum_file_data(int fd, sum_t *dst)
+{
+	int ret;
+	off_t pos;
+
+	pos = lseek(fd, 0, SEEK_CUR);
+	if (pos == (off_t)-1)
+		return errno == ENXIO ? 0 : -2;
+
+	while (1) {
+		pos = lseek(fd, pos, SEEK_DATA);
+		if (pos == (off_t)-1)
+			return errno == ENXIO ? 0 : -2;
+		ret = read(fd, buf, sizeof(buf));
+		assert(ret); /* eof found by lseek */
+		if (ret <= 0)
+			return ret;
+		sum_add_u64(dst, (uint64_t)pos);
+		sum_add(dst, buf, ret);
+		pos += ret;
+	}
 }
 
 char *
@@ -472,9 +498,7 @@ sum(int dirfd, int level, sum_t *dircs, char *path_prefix, char *path_in)
 					exit(-1);
 				}
 				if (fd != -1) {
-					while ((ret =
-						read(fd, buf, sizeof(buf))) > 0)
-						sum_add(&cs, buf, ret);
+					ret = sum_file_data(fd, &cs);
 					if (ret < 0) {
 						fprintf(stderr,
 							"read failed for "
