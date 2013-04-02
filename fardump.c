@@ -285,7 +285,7 @@ print_attr(int type, char *buf, int len)
 }
 
 int
-do_read(void *buf, int len)
+do_read(void *buf, int len, off_t *offset)
 {
 	int ret;
 
@@ -297,9 +297,11 @@ do_read(void *buf, int len)
 		return 1;
 
 	if (ret != len) {
-		printf("read error on stdin: %d=%s\n", errno, strerror(errno));
+		printf("read error on stdin (@offset %lu): %d=%s\n",
+		       (unsigned long)*offset, errno, strerror(errno));
 		return -1;
 	}
+	*offset += len;
 	return 0;
 }
 
@@ -323,6 +325,8 @@ main(int argc, char **argv)
 	extern char *optarg;
 	extern int optind;
 	int	c;
+	off_t	cmd_offset;
+	off_t	stream_offset = 0;
 
 	while ((c = getopt(argc, argv, "mv")) != EOF) {
 		switch(c) {
@@ -341,7 +345,8 @@ main(int argc, char **argv)
 	if (optind != argc)
 		usage();
 
-	ret = do_read(&h, sizeof(h));
+	cmd_offset = stream_offset;
+	ret = do_read(&h, sizeof(h), &stream_offset);
 	if (ret) {
 		printf("failed to read header\n");
 		goto out;
@@ -362,21 +367,25 @@ main(int argc, char **argv)
 		uint32_t crc_should;
 		uint32_t c;
 
-		ret = do_read(&cmd, sizeof(cmd));
+		cmd_offset = stream_offset;
+		ret = do_read(&cmd, sizeof(cmd), &stream_offset);
 		if (ret == 1)
 			break;
 		if (ret) {
-			printf("failed to read command header\n");	
+			printf("failed to read command header (cmd @offset %lu)\n",
+			       (unsigned long)cmd_offset);	
 			goto out;
 		}
 		clen = read32(&cmd.len);
 		if (clen > sizeof(buf)) {
-			printf("cmd too long for buf, clen=%d\n", clen);
+			printf("cmd too long for buf, clen=%d (cmd @offset %lu)\n",
+			       clen, (unsigned long)cmd_offset);
 			goto out;
 		}
-		ret = do_read(buf, clen);
+		ret = do_read(buf, clen, &stream_offset);
 		if (ret) {
-			printf("failed to read command contents\n");
+			printf("failed to read command contents (cmd @offset %lu)\n",
+			       (unsigned long)cmd_offset);
 			goto out;
 		}
 		crc_is = read32(&cmd.crc);
@@ -384,13 +393,14 @@ main(int argc, char **argv)
 		crc_should = crc32c(0, (unsigned char *)&cmd, sizeof(cmd));
 		crc_should = crc32c(crc_should, buf, clen);
 		if (crc_is != crc_should) {
-			printf("crcs don't match, 0x%x != 0x%x\n",
-				crc_is, crc_should);
+			printf("crcs don't match, 0x%x != 0x%x (cmd @offset %lu)\n",
+				crc_is, crc_should, (unsigned long)cmd_offset);
 			goto out;
 		}
 		c = read16(&cmd.cmd);
 		if (c < 1 || c >= MAX_CMDS) {
-			printf("cmd %d out of range\n", c);
+			printf("cmd %d out of range (cmd @offset %lu)\n", c,
+			       (unsigned long)cmd_offset);
 			goto out;
 		}
 		if (print_multiline)
@@ -409,7 +419,8 @@ main(int argc, char **argv)
 			len = read16(&tlv->tlv_len);
 
 			if (type < 1 || type >= MAX_ATTRS) {
-				printf("attr %d out of range\n", type);
+				printf("attr %d out of range (cmd @offset %lu)\n",
+				       type, (unsigned long)cmd_offset);
 				goto out;
 			}
 			if (!first && !print_multiline)
