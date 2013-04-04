@@ -120,6 +120,8 @@ struct attr_types {
 };
 #define MAX_ATTRS (sizeof(attrs) / sizeof(struct attr_types))
 
+static int dump_file(FILE *in);
+
 uint16_t
 read16(const void *d)
 {
@@ -285,19 +287,19 @@ print_attr(int type, char *buf, int len)
 }
 
 int
-do_read(void *buf, int len, off_t *offset)
+do_read(FILE *in, void *buf, int len, off_t *offset)
 {
 	int ret;
 
 	if (len == 0)
 		return 0;
 
-	ret = fread(buf, 1, len, stdin);
+	ret = fread(buf, 1, len, in);
 	if (ret == 0)
 		return 1;
 
 	if (ret != len) {
-		printf("read error on stdin (@offset %lu): %d=%s\n",
+		printf("read error (@offset %lu): %d=%s\n",
 		       (unsigned long)*offset, errno, strerror(errno));
 		return -1;
 	}
@@ -308,7 +310,7 @@ do_read(void *buf, int len, off_t *offset)
 void
 usage(void)
 {
-	fprintf(stderr, "usage: fardump [-v] [-m]\n");
+	fprintf(stderr, "usage: fardump [-v] [-m] files...\n");
 	fprintf(stderr, "          -v        : print uuids\n");
 	fprintf(stderr, "          -m        : print multiline\n");
 	exit(1);
@@ -317,16 +319,8 @@ usage(void)
 int
 main(int argc, char **argv)
 {
-	int ret;
-	unsigned char buf[BTRFS_SEND_BUF_SIZE];
-	struct btrfs_stream_header h;
-	struct btrfs_cmd_header cmd;
-	unsigned char *p;
-	extern char *optarg;
-	extern int optind;
 	int	c;
-	off_t	cmd_offset;
-	off_t	stream_offset = 0;
+	int	ret = 0;
 
 	while ((c = getopt(argc, argv, "mv")) != EOF) {
 		switch(c) {
@@ -342,22 +336,62 @@ main(int argc, char **argv)
 		}
 	}
 
-	if (optind != argc)
+	if (argc < optind)
 		usage();
 
+	if (optind == argc)
+		ret = dump_file(stdin);
+	else while (optind < argc) {
+		FILE *in;
+
+		if (!strcmp(argv[optind], "-")) {
+			ret = dump_file(stdin);
+		} else {
+			in = fopen(argv[optind], "rb");
+			if (!in) {
+				ret = -errno;
+				fprintf(stderr,
+					"open file %s for reading failed: %s\n",
+					argv[optind], strerror(errno));
+				break;
+			}
+			ret = dump_file(in);
+			fclose(in);
+		}
+		if (ret)
+			break;
+		optind++;
+	}
+
+	exit(-ret);
+}
+
+static int
+dump_file(FILE *in)
+{
+	int ret;
+	unsigned char buf[BTRFS_SEND_BUF_SIZE];
+	struct btrfs_stream_header h;
+	struct btrfs_cmd_header cmd;
+	unsigned char *p;
+	extern char *optarg;
+	extern int optind;
+	off_t	cmd_offset;
+	off_t	stream_offset = 0;
+
 	cmd_offset = stream_offset;
-	ret = do_read(&h, sizeof(h), &stream_offset);
+	ret = do_read(in, &h, sizeof(h), &stream_offset);
 	if (ret) {
 		printf("failed to read header\n");
 		goto out;
 	}
 	if (strncmp(h.magic, BTRFS_SEND_STREAM_MAGIC, sizeof(h.magic))) {
 		printf("bad magic\n");
-		goto out;
+		goto out_ret_1;
 	}
 	if (read32(&h.version) != BTRFS_SEND_STREAM_VERSION) {
 		printf("invalid version %d\n", read32(&h.version));
-		goto out;
+		goto out_ret_1;
 	}
 	printf("stream header, version %d\n", read32(&h.version));
 
@@ -368,9 +402,11 @@ main(int argc, char **argv)
 		uint32_t c;
 
 		cmd_offset = stream_offset;
-		ret = do_read(&cmd, sizeof(cmd), &stream_offset);
-		if (ret == 1)
+		ret = do_read(in, &cmd, sizeof(cmd), &stream_offset);
+		if (ret == 1) {
+			ret = 0;
 			break;
+		}
 		if (ret) {
 			printf("failed to read command header (cmd @offset %lu)\n",
 			       (unsigned long)cmd_offset);	
@@ -380,9 +416,9 @@ main(int argc, char **argv)
 		if (clen > sizeof(buf)) {
 			printf("cmd too long for buf, clen=%d (cmd @offset %lu)\n",
 			       clen, (unsigned long)cmd_offset);
-			goto out;
+			goto out_ret_1;
 		}
-		ret = do_read(buf, clen, &stream_offset);
+		ret = do_read(in, buf, clen, &stream_offset);
 		if (ret) {
 			printf("failed to read command contents (cmd @offset %lu)\n",
 			       (unsigned long)cmd_offset);
@@ -395,13 +431,13 @@ main(int argc, char **argv)
 		if (crc_is != crc_should) {
 			printf("crcs don't match, 0x%x != 0x%x (cmd @offset %lu)\n",
 				crc_is, crc_should, (unsigned long)cmd_offset);
-			goto out;
+			goto out_ret_1;
 		}
 		c = read16(&cmd.cmd);
 		if (c < 1 || c >= MAX_CMDS) {
 			printf("cmd %d out of range (cmd @offset %lu)\n", c,
 			       (unsigned long)cmd_offset);
-			goto out;
+			goto out_ret_1;
 		}
 		if (print_multiline)
 			printf("%s\n", cmd_names[c]);
@@ -421,7 +457,7 @@ main(int argc, char **argv)
 			if (type < 1 || type >= MAX_ATTRS) {
 				printf("attr %d out of range (cmd @offset %lu)\n",
 				       type, (unsigned long)cmd_offset);
-				goto out;
+				goto out_ret_1;
 			}
 			if (!first && !print_multiline)
 				printf(", ");
@@ -444,5 +480,8 @@ main(int argc, char **argv)
 	}
 
 out:
-	exit(0);
+	return ret;
+
+out_ret_1:
+	return -1;
 }
