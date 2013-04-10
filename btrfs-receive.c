@@ -324,6 +324,7 @@ int main(int argc, char **argv)
 	}
 
 	ret = far_rcv_mainloop(&brctx->frctx, stream_fd, "./");
+	subvol_uuid_search_finit(&brctx->subvol_uuid_search_ctx);
 	if (ret) {
 		fprintf(stderr,
 			"%s: ERROR, far_rcv_mainloop() failed with %s.\n",
