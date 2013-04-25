@@ -237,7 +237,7 @@ my $fuzz_tests = $fuzz_test_seed ? 1 : $opts{f};
 
 my $dst_mnt = "$p_fardir/mnt-dst";
 my $src_mnt = "$p_fardir/mnt-src";
-my $verbose = $opts{v} ? "-v" : "";
+my $verbose = $opts{v} ? "-vv" : "";
 my $keep_temp = $opts{k};
 $remote_host = $opts{r};
 $ssh_socket = "$p_fardir/ssh_sock";
