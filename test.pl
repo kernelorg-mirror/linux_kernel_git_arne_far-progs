@@ -473,7 +473,7 @@ foreach my $action_file (@files) {
 			do_local("umount", $dst_mnt);
 			do_remote("umount", $src_mnt);
 		}
-		do_local("mkfs.btrfs", "-L", "fits", $dst_dev);
+		do_local("mkfs.btrfs", "-fL", "fits", $dst_dev);
 		do_local("mount", "-o", "noatime", $dst_dev, $dst_mnt);
 
 		do_remote($p_perl, "-", "-p", $src_mnt, $src_type_opt, $src_dev,

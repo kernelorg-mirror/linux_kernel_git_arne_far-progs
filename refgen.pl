@@ -115,7 +115,7 @@ if ($zfs_name) {
 	system("zfs create -o mountpoint=$path $zfs_name");
 	die "zfs create $zfs_name failed\n" if ($?);
 } else {
-	system("mkfs.btrfs -L refgen-fs $btrfs_dev");
+	system("mkfs.btrfs -fL refgen-fs $btrfs_dev");
 	die "mkfs.btrfs $btrfs_dev failed\n" if ($?);
 	system("mount -o noatime,inode_cache $btrfs_dev $path");
 	die "mount $btrfs_dev failed\n" if ($?);
