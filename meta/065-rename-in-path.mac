@@ -1,0 +1,11 @@
+# move a file to a new dir while moving the old parent away
+mkdir $1 /$a.1
+mkdir $2 /$a.2
+mkdir $3 /$a.3
+mkdir $4 /$a.2/4
+mkfile $5 /$a.2/4/5
+snapshot
+
+rename /$a.2/4/5 /$a.1/5
+rename /$a.2/4 /$a.3/4
+snapshot

@@ -1,0 +1,13 @@
+# replace one link by multiple others in a dir hierarchy
+mkdir $1 /1
+mkfile $2 /1/2
+snapshot
+
+mkdir $3 /1/3
+mkdir $4 /1/3/4
+mkdir $5 /1/3/5
+link /1/2 /1/3/4/2.1
+link /1/2 /1/3/4/2.2
+link /1/2 /1/3/5/2.1
+unlink /1/2
+snapshot
